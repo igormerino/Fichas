@@ -168,7 +168,7 @@ const pend = v => { try { v === undefined ? 0 : v ? localStorage.setItem(KEY + '
 function enviarAgora(limpar) {
   if (!SYNC || DADOS.demo) return;
   const cargas = [];
-  DADOS.treinos.forEach((t, ti) => t.exercicios.forEach((x, e) => [0, 1, 2, 3].forEach(s => {
+  DADOS.treinos.forEach((t, ti) => t.exercicios.forEach((x, e) => [0, 1, 2].forEach(s => {
     const r = reg[k(ti, e, s)]; if (r && (r.c || r.r)) cargas.push({ letra: t.letra, cod: x[8] || '', nome: x[0], s, c: r.c || '', r: r.r || '' });
   })));
   pend(true);
@@ -183,7 +183,7 @@ const num = v => { const n = parseFloat(String(v || '').replace(',', '.')); retu
 const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
 
 // ---------- recordes e evolução ----------
-function cargas(t, e) { return [0, 1, 2, 3].map(s => num((reg[k(t, e, s)] || {}).c)); }
+function cargas(t, e) { return [0, 1, 2].map(s => num((reg[k(t, e, s)] || {}).c)); }
 function ehRecorde(t, e, s) {
   const c = cargas(t, e); if (c[s] == null) return false;
   const antes = c.slice(0, s).filter(v => v != null);
@@ -200,7 +200,7 @@ function stats() {
       if (!melhor || p > melhor.p) melhor = { p, nome: x[0].split(' + ')[0] };
     }
   }));
-  const s4 = DADOS.treinos.reduce((a, t, ti) => a + t.exercicios.filter((_, e) => num((reg[k(ti, e, 3)] || {}).c) != null).length, 0);
+  const s4 = DADOS.treinos.reduce((a, t, ti) => a + t.exercicios.filter((_, e) => num((reg[k(ti, e, 2)] || {}).c) != null).length, 0);
   const total = DADOS.treinos.reduce((a, t) => a + t.exercicios.length, 0);
   return { anot, rec, melhor, fim: s4 >= Math.ceil(total / 2) };
 }
@@ -258,7 +258,7 @@ const focoT = t => t.foco || t.titulo;
 function topo() {
   const naSemana = ui.aba < NT;
   document.getElementById('semanas').hidden = !naSemana;
-  document.getElementById('semanas').innerHTML = [0, 1, 2, 3].map(i =>
+  document.getElementById('semanas').innerHTML = [0, 1, 2].map(i =>
     `<button class="seg" id="sem${i}" aria-pressed="${ui.semana === i}" data-s="${i}">Sem. ${i + 1}</button>`).join('');
   const NOMES = DADOS.treinos.some(t => t.nome);
   document.getElementById('abas').classList.toggle('muitos', NT > 3 && !NOMES);
@@ -311,7 +311,7 @@ function grafico(ti, e, x) {
   let corpo;
   if (pts.length < 2) corpo = `<div class="vazio">${pts.length ? `Semana ${pts[0].s + 1}: ${fmt(pts[0].v)} kg. Anote mais uma semana para ver a linha.` : 'Ainda sem anotações.'}</div>`;
   else {
-    const W = 300, H = 74, px = s => 22 + s * ((W - 44) / 3);
+    const W = 300, H = 74, px = s => 22 + s * ((W - 44) / 2);
     const vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs), rg = hi - lo || 1;
     const py = v => 52 - ((v - lo) / rg) * 34;
     const linha = pts.map((p, i) => `${i ? 'L' : 'M'}${px(p.s).toFixed(1)} ${py(p.v).toFixed(1)}`).join(' ');
@@ -320,7 +320,7 @@ function grafico(ti, e, x) {
       <path d="${linha}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
       ${pts.map((p, i) => `<circle cx="${px(p.s)}" cy="${py(p.v)}" r="${i === pts.length - 1 ? 5 : 3.5}" fill="${i === pts.length - 1 ? 'var(--ink)' : 'var(--surface)'}" stroke="var(--ink)" stroke-width="2"/>
         <text x="${px(p.s)}" y="${py(p.v) - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" font-family="Inter,sans-serif">${fmt(p.v)}</text>`).join('')}
-      ${[0, 1, 2, 3].map(s => `<text x="${px(s)}" y="${H - 1}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)" font-family="Inter,sans-serif">S${s + 1}</text>`).join('')}
+      ${[0, 1, 2].map(s => `<text x="${px(s)}" y="${H - 1}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)" font-family="Inter,sans-serif">S${s + 1}</text>`).join('')}
     </svg>`;
   }
   return `<div class="chart"><div class="top"><b>${esc(x[0])}</b>${delta}</div>${corpo}</div>`;
@@ -331,7 +331,7 @@ function evolucao() {
   let h = `<div class="title"><h2><mark>Sua evolução</mark></h2></div>
     <div class="resumo"><div><b>${st.anot}</b><span>Cargas anotadas</span></div><div><b>${st.rec}</b><span>Recordes pessoais</span></div><div><b>${st.melhor ? '+' + Math.round(st.melhor.p) + '%' : '–'}</b><span>Maior evolução</span></div></div>`;
   h += botaoZap() + `<p class="note" style="margin:-4px 0 0">No domingo, envie suas cargas e seu peso da semana.</p>`;
-  h += st.fim ? fimDeCiclo(st) : `<div class="lock"><b>Seu card de fim de ciclo</b>Anote as cargas da semana 4 para liberar seu card de conquista e o próximo passo.</div>`;
+  h += st.fim ? fimDeCiclo(st) : `<div class="lock"><b>Seu card de fim de ciclo</b>Anote as cargas da semana 3 para liberar seu card de conquista e o próximo passo.</div>`;
   h += `<p class="note" style="text-align:left;margin:4px 0 0">Carga (kg) de cada exercício, semana a semana.</p>`;
   DADOS.treinos.forEach((t, ti) => { h += `<div class="grp">${esc(nomeT(t))}</div>` + t.exercicios.map((x, e) => grafico(ti, e, x)).join(''); });
   h += `<button class="btn ghost" id="copiar">Copiar minha evolução</button>
@@ -346,7 +346,7 @@ function fimDeCiclo(st) {
   return `<section class="fim">
     <span class="eyebrow">Ciclo concluído</span>
     <h3>Parabéns, ${esc(DADOS.aluno)}. Você foi até o fim.</h3>
-    <p>Foram 4 semanas de constância${st.rec ? ` e ${st.rec} recorde${st.rec > 1 ? 's' : ''} pessoa${st.rec > 1 ? 'is' : 'l'}` : ''}. Seu corpo já não é o mesmo do primeiro treino.</p>
+    <p>Foram 3 semanas de constância${st.rec ? ` e ${st.rec} recorde${st.rec > 1 ? 's' : ''} pessoa${st.rec > 1 ? 'is' : 'l'}` : ''}. Seu corpo já não é o mesmo do primeiro treino.</p>
     <img id="cardImg" alt="Card de conquista do ciclo">
     <button class="btn" id="compartilhar">Compartilhar meu card</button>
     <p><b>Bom descanso!</b> Te espero de volta nos treinos, com tudo isso anotado para a gente continuar evoluindo.</p>
@@ -401,7 +401,7 @@ function telaPeso() {
     <p style="margin:0">Pese-se uma vez por semana, no mesmo dia e horário, de preferência em jejum e depois de ir ao banheiro.</p>
     <section class="pesos">${PESO_LBL.map((l, i) => `<label for="peso${i}"><span>${i ? l : '<b>Peso inicial</b>'}</span><input id="peso${i}" inputmode="decimal" placeholder="— kg" value="${esc(peso['p' + i] || '')}" data-p="${i}"></label>`).join('')}</section>
     <div class="chart"><div class="top"><b>Evolução do peso (kg)</b><span id="pesoDelta">${deltaPeso()}</span></div><div id="pesoGraf">${graficoPeso()}</div></div>
-    <p class="dica">O peso sobe e desce de um dia para o outro com água, sal e intestino. Olhe a tendência das 4 semanas. <b>Se o peso cai devagar e as cargas sobem, você está perdendo gordura e mantendo o músculo.</b></p>` + botaoZap() + rodape();
+    <p class="dica">O peso sobe e desce de um dia para o outro com água, sal e intestino. Olhe a tendência das 3 semanas. <b>Se o peso cai devagar e as cargas sobem, você está perdendo gordura e mantendo o músculo.</b></p>` + botaoZap() + rodape();
 }
 
 function instalar() {
@@ -444,8 +444,8 @@ async function desenharCard() {
   g.fillText('CONSULTORIA DE TREINO · IGOR MERINO', 90, 130);
   const caber = (txt, peso, max, larg, fam) => { let t = max; do { g.font = `${peso} ${t}px ${fam}`; t -= 2; } while (g.measureText(txt).width > larg && t > 20); return t + 2; };
   g.letterSpacing = '0px'; g.fillStyle = '#fff';
-  const tam = Math.min(caber('CONCLUÍDAS', 900, 170, 900, AR), caber('4 SEMANAS', 900, 170, 900, AR));
-  g.font = `900 ${tam}px ${AR}`; g.fillText('4 SEMANAS', 86, 340); g.fillText('CONCLUÍDAS', 86, 340 + tam * 1.02);
+  const tam = Math.min(caber('CONCLUÍDAS', 900, 170, 900, AR), caber('3 SEMANAS', 900, 170, 900, AR));
+  g.font = `900 ${tam}px ${AR}`; g.fillText('3 SEMANAS', 86, 340); g.fillText('CONCLUÍDAS', 86, 340 + tam * 1.02);
   g.font = `700 54px ${IN}`; g.fillText(DADOS.aluno.toUpperCase(), 90, 630);
   const box = (x, y, v, l) => { g.strokeStyle = '#3a3a3a'; g.lineWidth = 3; g.strokeRect(x, y, 280, 230); g.fillStyle = '#fff'; caber(v, 900, 104, 230, AR); g.fillText(v, x + 28, y + 130); g.fillStyle = '#B9B5AE'; l.split('\n').forEach((t, i) => { caber(t, 600, 24, 230, IN); g.fillText(t, x + 30, y + 172 + i * 30); }); };
   box(90, 720, String(st.anot), 'CARGAS\nANOTADAS'); box(400, 720, String(st.rec), 'RECORDES\nPESSOAIS');
@@ -465,7 +465,7 @@ async function compartilhar() {
   if (!cardBlob) return;
   const file = new File([cardBlob], 'meu-ciclo-igor-merino.png', { type: 'image/png' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '4 semanas concluídas! @igormerinotreinador' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: '3 semanas concluídas! @igormerinotreinador' }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
   toast('Imagem salva. Poste e marque @igormerinotreinador');
@@ -479,7 +479,7 @@ document.addEventListener('click', ev => {
   else if (b.dataset.a) { ui.aba = +b.dataset.a; salvar(); render(); window.scrollTo({ top: 0 }); }
   else if (b.id === 'compartilhar') compartilhar();
   else if (b.id === 'copiar') {
-    const txt = DADOS.aluno + ' · evolução\n' + DADOS.treinos.map((t, a) => nomeT(t) + '\n' + t.exercicios.map((x, e) => x[0] + ': ' + [0, 1, 2, 3].map(s => { const r = reg[k(a, e, s)] || {}; return r.c ? r.c + 'kg×' + (r.r || '?') : '–'; }).join(' | ')).join('\n')).join('\n\n') + (Object.values(peso).some(v => v) ? '\n\nPeso: ' + PESO_LBL.map((l, i) => l + ' ' + (peso['p' + i] || '–')).join(' | ') : '');
+    const txt = DADOS.aluno + ' · evolução\n' + DADOS.treinos.map((t, a) => nomeT(t) + '\n' + t.exercicios.map((x, e) => x[0] + ': ' + [0, 1, 2].map(s => { const r = reg[k(a, e, s)] || {}; return r.c ? r.c + 'kg×' + (r.r || '?') : '–'; }).join(' | ')).join('\n')).join('\n\n') + (Object.values(peso).some(v => v) ? '\n\nPeso: ' + PESO_LBL.map((l, i) => l + ' ' + (peso['p' + i] || '–')).join(' | ') : '');
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Evolução copiada'), () => toast('Não foi possível copiar'));
   }
   else if (b.id === 'limpar') document.getElementById('confirma').hidden = false;
@@ -505,7 +505,7 @@ if (DADOS.demo && !Object.keys(reg).length) {
   DADOS.treinos.forEach((t, ti) => t.exercicios.forEach((x, e) => {
     const base = [18, 12, 14, 50, 30, 8, 10, 60, 120, 25, 35, 12, 10, 40][(ti * 5 + e) % 14];
     const inc = [[0, 1, 1, 2], [0, 0, 1, 1], [0, 1, 2, 2], [0, 0, 0, 1]][(e + ti) % 4];
-    [0, 1, 2, 3].forEach(s => { reg[k(ti, e, s)] = { c: String(base + inc[s] * 2), r: String(12 - (s % 2)) }; });
+    [0, 1, 2].forEach(s => { reg[k(ti, e, s)] = { c: String(base + inc[s] * 2), r: String(12 - (s % 2)) }; });
   }));
   ui.semana = 3; ui.aba = ABA_EVO;
 }
